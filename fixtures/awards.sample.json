@@ -1,0 +1,14 @@
+{
+  "_note": "見本です。賞の題と種別は公開の一覧にあるものです。個人の贈り主の名と一部の団体名は伏せて言い換えてあります。awards_detail の文は本ツールの作者が書いた短い言い換えで、主催の原文ではありません。形は https://heroes-league.net/api/v1/partners?league_id=2026&limit=500 の items と同じです。id 9001 と 9002 は、除外の動きを試すための作り物です。",
+  "items": [
+    { "id": 9101, "sponsor": { "name": "OpenStreetMap Foundation Japan" }, "partner_type": { "name": "テクニカルサポーター" }, "name": "OpenStreetMap Foundation Japan", "awards_title": " OpenStreetMap賞", "awards_detail": "", "item": 1, "final": 0, "righttofinal": 0, "visible": 1 },
+    { "id": 9102, "sponsor": { "name": "CodeRabbit" }, "partner_type": { "name": "メインスポンサー" }, "name": "CodeRabbit", "awards_title": "CodeRabbit賞", "awards_detail": "コードの品質に気を配ったプロジェクトや、MCP サーバーの作品を見たい賞。", "item": 1, "final": 1, "righttofinal": 0, "visible": 1 },
+    { "id": 9103, "sponsor": { "name": "スマートスピーカーの勉強会" }, "partner_type": { "name": "コミュニティサポーター" }, "name": "スマートスピーカーの勉強会", "awards_title": "VUI賞", "awards_detail": "音声で入力か出力ができる作品が対象。", "item": 1, "final": 1, "righttofinal": 0, "visible": 1 },
+    { "id": 9104, "sponsor": { "name": "シビックテックの団体" }, "partner_type": { "name": "コミュニティサポーター" }, "name": "シビックテックの団体", "awards_title": "CIVICTECH賞", "awards_detail": "社会の課題や市民の困りごとを解く作品、地域に貢献できる作品を期待する賞。", "item": 1, "final": 1, "righttofinal": 1, "visible": 1 },
+    { "id": 9105, "sponsor": { "name": "個人の贈り主" }, "partner_type": { "name": "個人スポンサー" }, "name": "個人の贈り主", "awards_title": "ダイエットテック賞", "awards_detail": "体の健康に役立つもの、たとえば筋トレや食事の記録の作品。", "item": 1, "final": 0, "righttofinal": 0, "visible": 1 },
+    { "id": 9106, "sponsor": { "name": "個人の贈り主" }, "partner_type": { "name": "個人スポンサー" }, "name": "個人の贈り主", "awards_title": "楽しいAI賞", "awards_detail": "AI の意外な使い方で、驚きを与えてくれる作品。", "item": 1, "final": 0, "righttofinal": 0, "visible": 1 },
+    { "id": 9107, "sponsor": { "name": "個人の贈り主" }, "partner_type": { "name": "個人スポンサー" }, "name": "個人の贈り主", "awards_title": "おまた賞", "awards_detail": "ぱっと見て好きかどうかで決まる、選ぶ人の好みの賞。", "item": 1, "final": 0, "righttofinal": 0, "visible": 1 },
+    { "id": 9001, "_fixture_note": "題が null の行（除外の試し用）", "sponsor": { "name": "作り物" }, "partner_type": { "name": "個人スポンサー" }, "name": "作り物", "awards_title": null, "awards_detail": "", "item": 0, "final": 0, "righttofinal": 0, "visible": 1 },
+    { "id": 9002, "_fixture_note": "非表示の行（除外の試し用）", "sponsor": { "name": "作り物" }, "partner_type": { "name": "リーグ" }, "name": "作り物", "awards_title": "非表示の賞", "awards_detail": "地図に関する作品。", "item": 1, "final": 0, "righttofinal": 0, "visible": 0 }
+  ]
+}

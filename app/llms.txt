@@ -1,0 +1,17 @@
+# 応募前の点検 MCP（hl-precheck）
+
+> ProtoPedia に置いた自分の作品を、ヒーローズ・リーグ 2026 の賞の言葉・タグ・開発素材に照らす MCP サーバー（stdio・node だけ・依存なし）。作品を探す道具ではなく、応募の前に自分の作品を直す手がかりを返す。
+
+## 道具
+- get_my_prototype(prototype_id): 作品の題・概要・タグ・開発素材を整えて返す。
+- list_awards(kind?, awards?): 賞の題・贈り主・短い要約・選び方の種類（name_in_materials／theme_words／judges_taste）を返す。
+- check_fit(prototype_id か prototype, awards?, top?): 賞ごとの当たりの度合い（0〜100 の目安）・理由・足りないタグや開発素材の案・当たりの語が本文のどこにあるかを返す。
+
+## 使うときの注意
+- 点は語の重なりの目安。受賞の見込みや審査の結果ではない。そう伝えること。
+- 提案するタグや素材は、作品に実際に当てはまる場合だけ足すよう伝えること。
+- PROTOPEDIA_API_TOKEN が無いときは見本（作り物）の作品だけ読める。返りの source を見て、見本か本物かを区別して伝えること。
+- 賞の一覧は大会の公開の口から読む。読めないと見本に切り替わり、warning が付く。
+
+## 設定の例
+{"mcpServers":{"hl-precheck":{"command":"node","args":["/絶対パス/mcp/server.mjs"],"env":{"PROTOPEDIA_API_TOKEN":"＜自分のトークン＞"}}}}

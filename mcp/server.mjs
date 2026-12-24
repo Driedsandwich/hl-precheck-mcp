@@ -52,6 +52,19 @@ export const TOOLS = [
   },
 ];
 
+// 名の書き間違いを黙って通さない（省略時の値で答えると、頼んだ事と違う答えになる）
+function checkArgs(tool, args) {
+  const { properties = {}, required = [] } = tool.inputSchema;
+  const unknown = Object.keys(args).filter((key) => !Object.hasOwn(properties, key));
+  const missing = required.filter((key) => args[key] === undefined);
+  if (!unknown.length && !missing.length) return;
+  throw new Error([
+    unknown.length ? `知らない項目です: ${unknown.join(', ')}。` : '',
+    missing.length ? `足りない項目です: ${missing.join(', ')}。` : '',
+    `${tool.name} で使える項目: ${Object.keys(properties).join(', ')}`,
+  ].filter(Boolean).join(''));
+}
+
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
 async function toolGetMyPrototype(args) {
@@ -59,6 +72,8 @@ async function toolGetMyPrototype(args) {
 }
 
 async function toolListAwards(args) {
+  const kinds = TOOLS.find((t) => t.name === 'list_awards').inputSchema.properties.kind.enum;
+  if (args.kind !== undefined && !kinds.includes(args.kind)) throw new Error(`kind は ${kinds.join('・')} のどれかです: ${args.kind}`);
   const { awards, source, warning, fetched_at } = await loadAwards({ awards: args.awards });
   const limit = Number.isInteger(args.summary_chars) ? Math.min(1000, Math.max(0, args.summary_chars)) : 160;
   let rows = awards.map((a) => {
@@ -138,7 +153,9 @@ async function handle(msg) {
         const fn = HANDLERS[name];
         if (!fn) return send({ jsonrpc: '2.0', id, error: { code: -32602, message: `知らない道具: ${name}` } });
         try {
-          const result = await fn(params?.arguments ?? {});
+          const args = params?.arguments ?? {};
+          checkArgs(TOOLS.find((t) => t.name === name), args);
+          const result = await fn(args);
           return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: JSON.stringify(result) }] } });
         } catch (e) {
           return send({ jsonrpc: '2.0', id, result: { isError: true, content: [{ type: 'text', text: String(e.message ?? e) }] } });

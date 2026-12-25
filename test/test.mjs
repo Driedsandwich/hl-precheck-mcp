@@ -291,5 +291,23 @@ await down.close();
 ppServer.close();
 hlServer.close();
 
+// ---------- ④ 相手が黙った時・途中で止まった時 ----------
+for (const [name, silent] of [['返事が無い', true], ['本文が途中で止まる', false]]) {
+  const stalled = createServer((req, res) => {
+    if (silent) return;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.write('{"');
+  });
+  await new Promise((r) => stalled.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${stalled.address().port}`;
+  const within = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r('待ち続けた'), 2000))]);
+  const a = await within(loadAwards({ source: 'live', apiBase: base, timeoutMs: 200 }));
+  check(`大会の口: ${name}時は待ちの上限で見本へ切り替える`, a !== '待ち続けた' && a.source.startsWith('fixture') && !!a.warning);
+  const p = await within(getPrototype({ id: 1, token: DUMMY, baseUrl: base, timeoutMs: 200 }).catch((e) => e));
+  check(`作品の口: ${name}時は待ちの上限で誤りを返す`, p instanceof Error && p.message.includes('接続できなかった'), p.message ?? p);
+  stalled.closeAllConnections();
+  stalled.close();
+}
+
 console.log(`\n結果: ${pass} 件 PASS / ${fail} 件 FAIL（合計 ${pass + fail}）`);
 process.exit(fail ? 1 : 0);

@@ -12,6 +12,9 @@ export const FIXTURE_AWARDS = path.join(HERE, '..', 'fixtures', 'awards.sample.j
 export const DEFAULT_API_BASE = 'https://heroes-league.net/api/v1';
 export const DEFAULT_LEAGUE = 2026;
 
+// 返事を待つ上限。本文を読み終わるまでを含む。
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
 // 読めた live の結果は、プロセスが生きている間は使い回す（同じ公開の口を道具ごとに叩かない）
 const liveCache = new Map();
 
@@ -43,7 +46,7 @@ async function readJson(file) {
 
 /**
  * 賞の一覧を読む。
- * opts: { awards（渡された JSON）, source（'fixture'|'live'|'file:<path>'）, apiBase, leagueId, fetchFn }
+ * opts: { awards（渡された JSON）, source（'fixture'|'live'|'file:<path>'）, apiBase, leagueId, fetchFn, timeoutMs }
  * 戻り: { awards, source, warning? }
  */
 export async function loadAwards(opts = {}) {
@@ -64,8 +67,9 @@ export async function loadAwards(opts = {}) {
   const url = `${base}/partners?league_id=${league}&visible=1&limit=500`;
   if (liveCache.has(url)) return liveCache.get(url);
   const fetchFn = opts.fetchFn ?? globalThis.fetch;
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   try {
-    const res = await fetchFn(url, { headers: { Accept: 'application/json' } });
+    const res = await fetchFn(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     const awards = normalizeAwards(json);
@@ -74,10 +78,11 @@ export async function loadAwards(opts = {}) {
     liveCache.set(url, out);
     return out;
   } catch (e) {
+    const why = e.name === 'TimeoutError' ? `${timeoutMs / 1000} 秒待っても返事が終わらなかった` : e.message;
     return {
       awards: normalizeAwards(await readJson(FIXTURE_AWARDS)),
       source: 'fixture（見本・作り物の要約）',
-      warning: `大会の公開の口から読めなかったので見本に切り替えた（${e.message}）。本物の賞の一覧ではない。`,
+      warning: `大会の公開の口から読めなかったので見本に切り替えた（${why}）。本物の賞の一覧ではない。`,
     };
   }
 }

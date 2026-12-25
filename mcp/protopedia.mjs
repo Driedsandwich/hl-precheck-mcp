@@ -14,6 +14,8 @@ import path from 'node:path';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FIXTURE_PROTOTYPES = path.join(HERE, '..', 'fixtures', 'prototypes.sample.json');
 export const DEFAULT_BASE = 'https://protopedia.net/v2/api';
+// 返事を待つ上限。本文を読み終わるまでを含む。
+export const DEFAULT_TIMEOUT_MS = 30_000;
 
 export function splitPipe(value) {
   if (Array.isArray(value)) return value.map((s) => String(s).trim()).filter(Boolean);
@@ -42,7 +44,7 @@ export function normalizePrototype(raw, source = 'api') {
 
 /**
  * 作品 1 件を取る。
- * opts: { id, token, baseUrl, fetchFn, env }
+ * opts: { id, token, baseUrl, fetchFn, timeoutMs, env }
  */
 export async function getPrototype(opts) {
   const env = opts.env ?? process.env;
@@ -61,14 +63,18 @@ export async function getPrototype(opts) {
   const base = (opts.baseUrl ?? env.PROTOPEDIA_API_BASE ?? DEFAULT_BASE).replace(/\/$/, '');
   const url = `${base}/prototype/list?prototypeId=${id}&limit=1`;
   const fetchFn = opts.fetchFn ?? globalThis.fetch;
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   let res;
+  let text = '';
   try {
-    res = await fetchFn(url, { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } });
+    res = await fetchFn(url, { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(timeoutMs) });
+    if (res.ok) text = await res.text();
   } catch (e) {
-    throw new Error(`ProtoPedia API に接続できなかった（${e.message}）。`);
+    const why = e.name === 'TimeoutError' ? `${timeoutMs / 1000} 秒待っても返事が終わらなかった` : e.message;
+    throw new Error(`ProtoPedia API に接続できなかった（${why}）。`);
   }
   if (!res.ok) throw new Error(`ProtoPedia API が HTTP ${res.status} を返した。トークンと作品の番号を確かめてください。`);
-  const json = await res.json();
+  const json = JSON.parse(text);
   const hit = (json.results ?? []).find((r) => r.id === id) ?? (json.results ?? [])[0];
   if (!hit) throw new Error(`作品 ${id} が返りに無かった（非公開の作品がこのトークンで読めるかは未確認）。`);
   return normalizePrototype(hit, 'api（ProtoPedia API Ver 2.0）');

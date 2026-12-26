@@ -25,4 +25,4 @@ ProtoPedia に置いた自分の作品を、大会の賞の言葉とタグ・開
 - ヒーローズ・リーグ 2026 に出す試作です。見せる頁は https://driedsandwich.github.io/hl-precheck-mcp/ で開けます。
 - 賞の一覧は、実行の時にヒーローズ・リーグの公開の口から読みます。賞の説明の文はこの repo に同梱していません。
 - ProtoPedia のトークンは、使う人が自分の環境変数 PROTOPEDIA_API_TOKEN に入れます。このサーバーは値を表示も保存もしません。
-- コードのライセンスは未定です。
+- 自分で書いたコードと文は [MIT License](LICENSE) です。`app/transcript_real.json` と `app/index.html` に入っている賞の一覧（題・贈り主の名・種別）は主催者の物で、含みません。
